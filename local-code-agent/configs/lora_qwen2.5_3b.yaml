@@ -1,0 +1,44 @@
+# LoRA fine-tuning config for Qwen2.5-Coder-3B-Instruct
+# Fits comfortably in M4 24GB; better code reasoning than 1.5B
+# Framework: mlx-lm (Apple Silicon optimized)
+
+model:
+  name: "Qwen/Qwen2.5-Coder-3B-Instruct"
+  quantize: "4bit"            # 4-bit keeps ~6GB for model weights
+
+lora:
+  rank: 32
+  alpha: 64
+  dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+
+training:
+  output_dir: "./outputs/qwen2.5-coder-3b-lora"
+  num_iters: 1500
+  batch_size: 2               # Lower batch; 3B is larger
+  gradient_accumulation_steps: 16  # Effective batch = 32
+  learning_rate: 1.0e-4
+  lr_schedule: "cosine"
+  warmup_steps: 100
+  max_seq_length: 2048
+  save_every: 300
+  eval_every: 150
+  eval_steps: 50
+  grad_checkpoint: true
+
+data:
+  train_file: "./data/processed/train.jsonl"
+  valid_file: "./data/processed/valid.jsonl"
+  format: "instruct"
+
+logging:
+  use_wandb: false
+  wandb_project: "local-code-agent"
+  log_every: 10

@@ -1,0 +1,47 @@
+# LoRA fine-tuning config for Qwen2.5-Coder-1.5B-Instruct
+# Best fit for MacBook Air M4 24GB: leaves ~20GB headroom during training
+# Framework: mlx-lm (Apple Silicon optimized)
+
+model:
+  name: "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+  # Quantization: 4-bit for very tight memory, 8-bit for balance, none for quality
+  quantize: "4bit"            # options: "4bit" | "8bit" | null
+
+lora:
+  rank: 16                    # LoRA rank - higher = more capacity, more memory
+  alpha: 32                   # LoRA alpha (scale = alpha/rank = 2.0)
+  dropout: 0.05               # Dropout on LoRA layers
+  # Target modules for Qwen2.5 architecture
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+
+training:
+  output_dir: "./outputs/qwen2.5-coder-1.5b-lora"
+  num_iters: 1000             # Total training iterations
+  batch_size: 4               # Micro-batch size (increase if memory allows)
+  gradient_accumulation_steps: 8  # Effective batch = 4 * 8 = 32
+  learning_rate: 2.0e-4       # LoRA learning rate
+  lr_schedule: "cosine"       # "cosine" | "linear" | "constant"
+  warmup_steps: 50
+  max_seq_length: 2048        # Max token length per sample
+  save_every: 200             # Save adapter checkpoint every N iters
+  eval_every: 100             # Evaluate on val set every N iters
+  eval_steps: 50              # Number of eval steps per evaluation
+  grad_checkpoint: true       # Gradient checkpointing (saves memory)
+
+data:
+  train_file: "./data/processed/train.jsonl"
+  valid_file: "./data/processed/valid.jsonl"
+  # Data format: chat template (instruct) or completion
+  format: "instruct"          # "instruct" | "completion" | "chat"
+
+logging:
+  use_wandb: false            # Set true to enable W&B logging
+  wandb_project: "local-code-agent"
+  log_every: 10               # Log metrics every N iters

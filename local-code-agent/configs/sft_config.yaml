@@ -1,0 +1,37 @@
+# Full SFT config (no LoRA) - only practical for 1.5B with 4-bit quantization
+# For M4 24GB: use 1.5B model with 4-bit; otherwise prefer LoRA configs above
+# Framework: mlx-lm (Apple Silicon optimized)
+
+model:
+  name: "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+  quantize: "4bit"
+
+training:
+  output_dir: "./outputs/qwen2.5-coder-1.5b-sft"
+  num_iters: 500
+  batch_size: 2
+  gradient_accumulation_steps: 16  # Effective batch = 32
+  learning_rate: 5.0e-5
+  lr_schedule: "cosine"
+  warmup_steps: 50
+  max_seq_length: 1024        # Shorter seqlen to fit full fine-tuning
+  save_every: 100
+  eval_every: 50
+  eval_steps: 20
+  grad_checkpoint: true
+
+data:
+  train_file: "./data/processed/train.jsonl"
+  valid_file: "./data/processed/valid.jsonl"
+  format: "instruct"
+
+logging:
+  use_wandb: false
+  wandb_project: "local-code-agent"
+  log_every: 5
+
+# NOTE: Full SFT without LoRA modifies all parameters.
+# For most use-cases, LoRA (lora_qwen2.5_1.5b.yaml) is recommended:
+#   - 10-100x fewer trainable parameters
+#   - Faster iteration
+#   - Easier to merge/swap adapters

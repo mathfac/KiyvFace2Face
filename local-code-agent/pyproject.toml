@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "local-code-agent"
+version = "0.1.0"
+description = "Local code agent training on Apple Silicon M4 using LoRA/SFT"
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "MIT" }
+
+dependencies = [
+    "mlx>=0.18.0",
+    "mlx-lm>=0.19.0",
+    "transformers>=4.45.0",
+    "datasets>=3.0.0",
+    "huggingface-hub>=0.25.0",
+    "peft>=0.13.0",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "tqdm>=4.66.0",
+    "pyyaml>=6.0.2",
+    "click>=8.1.0",
+    "rich>=13.9.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+eval = ["evaluate>=0.4.0", "sacrebleu>=2.4.0"]
+monitor = ["wandb>=0.18.0", "tensorboard>=2.18.0"]
+torch = ["torch>=2.4.0", "accelerate>=1.0.0", "trl>=0.11.0"]
+dev = ["pytest>=8.0", "black>=24.0", "ruff>=0.7.0", "ipykernel>=6.29.0"]
+
+[project.scripts]
+train-lora = "scripts.train:main"
+prepare-data = "data.prepare_dataset:main"
+evaluate-model = "scripts.evaluate:main"
+chat = "scripts.inference:main"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]

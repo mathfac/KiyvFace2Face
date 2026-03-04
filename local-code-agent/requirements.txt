@@ -1,0 +1,39 @@
+# Core ML framework for Apple Silicon (primary)
+mlx>=0.18.0
+mlx-lm>=0.19.0
+
+# HuggingFace ecosystem
+transformers>=4.45.0
+datasets>=3.0.0
+tokenizers>=0.20.0
+huggingface-hub>=0.25.0
+
+# LoRA / PEFT (fallback for PyTorch path)
+peft>=0.13.0
+
+# PyTorch with MPS backend (optional fallback)
+# torch>=2.4.0  # install separately: pip install torch torchvision torchaudio
+
+# Training utilities
+accelerate>=1.0.0
+trl>=0.11.0
+
+# Data processing
+numpy>=1.26.0
+pandas>=2.2.0
+pyarrow>=17.0.0
+
+# Code evaluation
+evaluate>=0.4.0
+sacrebleu>=2.4.0
+
+# Monitoring & logging
+wandb>=0.18.0
+tensorboard>=2.18.0
+
+# Utilities
+tqdm>=4.66.0
+pyyaml>=6.0.2
+click>=8.1.0
+rich>=13.9.0
+python-dotenv>=1.0.0
